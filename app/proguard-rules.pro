@@ -1,0 +1,26 @@
+# Release keep rules for R8 (full mode). Verified by CI task
+# :app:minifyReleaseWithR8 — no local Gradle build in this environment.
+#
+# Kotlin serialization generated serializers are looked up reflectively.
+-keep,includedescriptorclasses class com.karrar.downloadmanager.**$$serializer { *; }
+-keepclassmembers class com.karrar.downloadmanager.** { *** Companion; }
+-keepclasseswithmembers class com.karrar.downloadmanager.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+# Room-generated implementations are created by reflection.
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep class com.karrar.downloadmanager.core.database.** { *; }
+# Domain/model types cross serialization and UI boundaries.
+-keep class com.karrar.downloadmanager.core.model.** { *; }
+# youtubedl-android boots a bundled Python runtime through JNI and parses its
+# JSON with Jackson reflectively. Keep the wrapper + Jackson models.
+-keep class com.yausername.** { *; }
+-keep class com.fasterxml.jackson.** { *; }
+-dontwarn com.yausername.**
+-dontwarn com.fasterxml.jackson.**
+# Media3 / OkHttp use reflection/service loading on some OEM paths.
+-keep class androidx.media3.** { *; }
+-dontwarn androidx.media3.**
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn org.slf4j.impl.**

@@ -1,0 +1,157 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    alias(libs.plugins.androidApplication)
+    // AGP 9 provides built-in Kotlin; org.jetbrains.kotlin.android is incompatible
+    // with the AGP 9 new DSL (official AGP 9 release notes).
+    alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.paparazzi)
+}
+
+android {
+    namespace = "com.karrar.downloadmanager"
+    compileSdk = libs.versions.compileSdk.get().toInt()
+
+    defaultConfig {
+        applicationId = "com.karrar.downloadmanager"
+        minSdk = libs.versions.minSdk.get().toInt()
+        targetSdk = libs.versions.targetSdk.get().toInt()
+        versionCode = 120
+        versionName = "1.2.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildFeatures {
+        buildConfig = true
+        compose = true
+    }
+
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+        // youtubedl-android bundles Python/yt-dlp/FFmpeg/aria2c native runtime
+        // that must be extracted to a filesystem path before execution.
+        jniLibs { useLegacyPackaging = true }
+        dex { useLegacyPackaging = false }
+    }
+
+    signingConfigs {
+        create("release") {
+            // Signing is configured exclusively via environment variables injected by
+            // GitHub Actions from repository Secrets. No key material lives in the repo.
+            val storePath = System.getenv("ANDROID_KEYSTORE_FILE")
+            val storePass = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            val alias = System.getenv("ANDROID_KEY_ALIAS")
+            val keyPass = System.getenv("ANDROID_KEY_PASSWORD")
+            if (!storePath.isNullOrBlank() && !storePass.isNullOrBlank() &&
+                !alias.isNullOrBlank() && !keyPass.isNullOrBlank()
+            ) {
+                storeFile = file(storePath)
+                storePassword = storePass
+                keyAlias = alias
+                keyPassword = keyPass
+                enableV1Signing = true
+                enableV2Signing = true
+            }
+        }
+    }
+
+    // One ABI per APK: the bundled Python/FFmpeg/aria2c runtimes are ~55 MB
+    // each; shipping all four ABIs inflated the universal APK to ~227 MB.
+    // Phones use arm64-v8a (modern) or armeabi-v7a (older); x86 is only needed
+    // by emulators, which run the separate PoC module in CI.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = false
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            // R8 runs in full mode (gradle.properties: android.enableR8.fullMode=true).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.getByName("release")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+        getByName("debug") {
+            isMinifyEnabled = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_21)
+            optIn.addAll(
+                "androidx.compose.foundation.layout.ExperimentalLayoutApi",
+                "androidx.compose.material3.ExperimentalMaterial3Api",
+                "androidx.compose.material3.ExperimentalMaterial3ExpressiveApi"
+            )
+        }
+    }
+
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = true
+    }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true
+    }
+}
+
+dependencies {
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.compose.foundation.layout)
+    implementation(libs.androidx.compose.ui)
+    // Official Material 3 Adaptive window size classes (1.3.0 stable) replace
+    // BoxWithConstraints for whole-screen layout decisions.
+    implementation(libs.androidx.compose.material3.adaptive)
+    implementation(libs.androidx.window)
+    implementation(libs.androidx.compose.material.icons.extended)
+    implementation(project(":karrar-downloader"))
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.lifecycle.viewmodel)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.okhttp)
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.ui)
+
+    // Real yt-dlp extraction engine in the shipped app. GPL-3.0 wrapper +
+    // GPL-2.0 aria2 + FFmpeg/Python terms: see docs/THIRD_PARTY_LICENSE_AUDIT.md.
+    implementation(libs.youtubedl.android.library)
+    implementation(libs.youtubedl.android.ffmpeg)
+    implementation(libs.youtubedl.android.aria2c)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.touchrobot.paparazzi)
+    testImplementation(libs.androidx.compose.ui.test.junit)
+}
