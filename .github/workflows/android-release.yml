@@ -83,19 +83,23 @@ jobs:
       - name: Build signed release APK
         run: ./gradlew assembleRelease --stacktrace --no-daemon
 
-      - name: Verify APK signature
+      - name: Verify APK signature (all split APKs)
         run: |
-          APK=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -type f | head -n 1)
-          if [ -z "$APK" ]; then echo "::error::No release APK found"; exit 1; fi
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
-          "$APKSIGNER" verify --print-certs "$APK"
-          echo "RELEASE_APK=$APK" >> "$GITHUB_ENV"
+          COUNT=0
+          for APK in app/build/outputs/apk/release/*.apk; do
+            [ -f "$APK" ] || continue
+            "$APKSIGNER" verify --print-certs "$APK"
+            COUNT=$((COUNT + 1))
+          done
+          if [ "$COUNT" -eq 0 ]; then echo "::error::No release APK found"; exit 1; fi
+          echo "Verified $COUNT release APK(s)"
 
       - name: Upload signed APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: signed-release-apk
-          path: ${{ env.RELEASE_APK }}
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -104,7 +108,15 @@ jobs:
         run: |
           TAG="${GITHUB_REF_NAME}"
           if [ -n "${{ github.event.inputs.tag }}" ]; then TAG="${{ github.event.inputs.tag }}"; fi
-          gh release create "$TAG" "$RELEASE_APK" \
-            --title "$TAG" \
-            --generate-notes \
-            --verify-tag
+          shopt -s nullglob
+          APKS=(app/build/outputs/apk/release/*.apk)
+          if [ "${#APKS[@]}" -eq 0 ]; then echo "::error::No release APKs to publish"; exit 1; fi
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "${APKS[@]}" --clobber
+          else
+            gh release create "$TAG" "${APKS[@]}" \
+              --title "$TAG" \
+              --generate-notes \
+              --verify-tag
+          fi
+          gh release view "$TAG" --json assets --jq '.assets[].name'
