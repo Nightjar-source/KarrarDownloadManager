@@ -23,8 +23,8 @@ android {
         applicationId = "com.karrar.downloadmanager"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 142
-        versionName = "1.4.2"
+        versionCode = 143
+        versionName = "1.4.3"
         // Provenance shown in Settings: proves which commit the installed APK
         // was built from instead of relying on the version string alone.
         buildConfigField("String", "GIT_SHA", "\"$gitSha\"")
