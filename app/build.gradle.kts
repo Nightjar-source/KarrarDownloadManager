@@ -10,6 +10,11 @@ plugins {
     alias(libs.plugins.paparazzi)
 }
 
+val gitSha: String = runCatching {
+    providers.exec { commandLine("git", "rev-parse", "--short", "HEAD") }
+        .standardOutput.asText.get().trim()
+}.getOrNull()?.takeIf { it.isNotBlank() } ?: "unknown"
+
 android {
     namespace = "com.karrar.downloadmanager"
     compileSdk = libs.versions.compileSdk.get().toInt()
@@ -18,8 +23,11 @@ android {
         applicationId = "com.karrar.downloadmanager"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 120
-        versionName = "1.2.0"
+        versionCode = 130
+        versionName = "1.3.0"
+        // Provenance shown in Settings: proves which commit the installed APK
+        // was built from instead of relying on the version string alone.
+        buildConfigField("String", "GIT_SHA", "\"$gitSha\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

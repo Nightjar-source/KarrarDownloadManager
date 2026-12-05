@@ -1,6 +1,7 @@
 package com.karrar.downloadmanager.platform.adapters
 
 import android.content.Context
+import com.karrar.downloadmanager.core.download.EngineControl
 import com.karrar.downloadmanager.core.model.AppError
 import com.karrar.downloadmanager.core.model.MediaFormat
 import com.karrar.downloadmanager.core.model.MediaInfo
@@ -30,7 +31,7 @@ import okhttp3.OkHttpClient
  * prebuilt binaries do not support. Those are `Error`s, and letting one escape
  * used to close the whole app as soon as a link was inspected.
  */
-class YtDlpAdapter(private val context: Context) : PlatformAdapter {
+class YtDlpAdapter(private val context: Context) : PlatformAdapter, EngineControl {
     override val platformId = "yt-dlp"
     override val displayName = "yt-dlp engine"
     override val canonicalDomains: Set<String> = emptySet()
@@ -127,7 +128,7 @@ class YtDlpAdapter(private val context: Context) : PlatformAdapter {
                             title = info.title?.takeIf { it.isNotBlank() } ?: "Untitled",
                             sourceUrl = url.toString(),
                             thumbnailUrl = info.thumbnail?.takeIf { it.isNotBlank() },
-                            durationMs = info.duration?.takeIf { it > 0 }?.times(1000L),
+                            durationMs = info.duration.takeIf { it > 0 }?.times(1000L),
                             formats = formats,
                             status = SupportStatus.EXPERIMENTAL,
                             limitation = "yt-dlp engine result; platform not individually verified.",
@@ -146,7 +147,7 @@ class YtDlpAdapter(private val context: Context) : PlatformAdapter {
         }
 
     /** Version reported by the bundled extractor, or null when it never started. */
-    suspend fun versionName(): String? = withContext(Dispatchers.IO) {
+    override suspend fun versionName(): String? = withContext(Dispatchers.IO) {
         ensureInitialized()
         if (!ready) return@withContext null
         runCatching { YoutubeDL.versionName(context) }.getOrNull()?.takeIf { it.isNotBlank() }
@@ -191,6 +192,8 @@ class YtDlpAdapter(private val context: Context) : PlatformAdapter {
             )
         }
     }
+
+    override suspend fun update(): Outcome<String> = updateEngine()
 
     /**
      * User-initiated update from the extractor's own official release feed.

@@ -23,10 +23,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarArrangement
-import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.WideNavigationRail
@@ -40,10 +40,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.karrar.downloadmanager.core.designsystem.LayoutPane
 import com.karrar.downloadmanager.core.designsystem.OfflineBanner
 import com.karrar.downloadmanager.core.designsystem.rememberLayoutPane
 import com.karrar.downloadmanager.core.designsystem.capsContentWidth
@@ -57,7 +57,18 @@ import com.karrar.downloadmanager.feature.settings.SettingsScreen
 import com.karrar.downloadmanager.platform.adapters.EngineAndSitesDialog
 import kotlinx.coroutines.launch
 
-private data class NavTarget(val route: Route, val icon: ImageVector, val label: Int)
+internal data class NavTarget(val route: Route, val icon: ImageVector, val label: Int)
+
+/**
+ * The four primary destinations, in visual order. Kept as a plain list so a
+ * unit test can prove that no destination silently disappears from the shell.
+ */
+internal val MAIN_NAV_TARGETS: List<NavTarget> = listOf(
+    NavTarget(Route.HOME, Icons.Filled.Home, R.string.nav_home),
+    NavTarget(Route.DOWNLOADS, Icons.Filled.Download, R.string.nav_downloads),
+    NavTarget(Route.LIBRARY, Icons.Filled.VideoLibrary, R.string.nav_library),
+    NavTarget(Route.SETTINGS, Icons.Filled.Settings, R.string.nav_settings),
+)
 
 @Composable
 fun AppRoot(
@@ -73,12 +84,7 @@ fun AppRoot(
 
     BackHandler { container.mainViewModel.onBack() }
 
-    val targets = listOf(
-        NavTarget(Route.HOME, Icons.Filled.Home, R.string.nav_home),
-        NavTarget(Route.DOWNLOADS, Icons.Filled.Download, R.string.nav_downloads),
-        NavTarget(Route.LIBRARY, Icons.Filled.VideoLibrary, R.string.nav_library),
-        NavTarget(Route.SETTINGS, Icons.Filled.Settings, R.string.nav_settings),
-    )
+    val targets = MAIN_NAV_TARGETS
 
     // Official Material 3 Adaptive window size class (adaptive 1.3.0 V2 API).
     // No BoxWithConstraints: window size comes from the activity window, so it is
@@ -94,7 +100,7 @@ fun AppRoot(
         Scaffold(
             modifier = Modifier.weight(1f),
             bottomBar = {
-                if (!usesRail) CompactNavigationBar(targets, route, container.mainViewModel, pane)
+                if (!usesRail) CompactNavigationBar(targets, route, container.mainViewModel)
             }
         ) { padding ->
             Box(
@@ -147,36 +153,48 @@ private fun CompactNavigationBar(
     targets: List<NavTarget>,
     current: Route,
     main: MainViewModel,
-    pane: LayoutPane,
 ) {
-    // Material 3 Expressive short navigation bar, detached and rounded. The
-    // arrangement follows the official guidance: EqualWeight on compact widths,
-    // Centered once the window reaches the medium size class.
+    // Deliberately the stable Material 3 NavigationBar instead of the
+    // expressive ShortNavigationBar: the short variant collapsed three of the
+    // four destinations on the reported device (only "Home" was drawn), which
+    // made the app look like it had a single screen. NavigationBar always
+    // renders every item with a permanent label. The expressive look comes
+    // from the rounded detachable container and the pill indicator.
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        shape = RoundedCornerShape(28.dp),
-        tonalElevation = 6.dp,
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        shape = RoundedCornerShape(32.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        tonalElevation = 3.dp,
         shadowElevation = 8.dp,
     ) {
-        ShortNavigationBar(
-            modifier = Modifier.fillMaxWidth(),
+        NavigationBar(
+            modifier = Modifier.fillMaxWidth().testTag("bottom_navigation"),
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
             windowInsets = WindowInsets(0, 0, 0, 0),
-            arrangement = if (pane == LayoutPane.MEDIUM) {
-                ShortNavigationBarArrangement.Centered
-            } else {
-                ShortNavigationBarArrangement.EqualWeight
-            },
         ) {
             targets.forEach { target ->
-                ShortNavigationBarItem(
-                    selected = current == target.route,
+                val selected = current == target.route
+                NavigationBarItem(
+                    selected = selected,
                     onClick = { main.navigate(target.route) },
                     icon = { Icon(target.icon, contentDescription = null) },
-                    label = { Text(stringResource(target.label), maxLines = 1) },
+                    label = {
+                        Text(
+                            text = stringResource(target.label),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    alwaysShowLabel = true,
+                    colors = NavigationBarItemDefaults.colors(
+                        indicatorColor = MaterialTheme.colorScheme.primary,
+                        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                        selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    modifier = Modifier.testTag("nav_${target.route.name.lowercase()}"),
                 )
             }
         }

@@ -117,4 +117,69 @@
     <string name="engine_direct_note">الروابط المباشرة (mp4، m4a، mp3، webm…) يتولاها المنزّل المدمج دائمًا.</string>
     <string name="settings_version">الإصدار %1$s</string>
     <string name="settings_last_crash">آخر خطأ مسجَّل</string>
+
+    <!-- v1.3.0: classified engine errors. The raw extractor line is never the primary message. -->
+    <string name="engine_error_bot_title">يوتيوب يطلب تأكيد أنك لست روبوتًا</string>
+    <string name="engine_error_bot_hint">هذا قرار من الموقع نفسه وليس خللًا في التطبيق. التطبيق لا يستخدم كوكيز ولا حسابات ولا يحاول تجاوز الحماية. جرّب لاحقًا أو استخدم رابطًا آخر مسموحًا.</string>
+    <string name="engine_error_outdated_title">مستخرج الموقع قديم أو تغيّر</string>
+    <string name="engine_error_outdated_hint">حدّث محرك yt-dlp الرسمي ثم أعد الفحص. التحديث لا يعمل تلقائيًا ولا يجلب أي بيانات شخصية.</string>
+    <string name="engine_error_login_title">المحتوى يحتاج تسجيل دخول أو عمرًا محددًا</string>
+    <string name="engine_error_login_hint">هذا الإصدار لا يجمع الحسابات ولا الكوكيز، لذلك لا يمكن فتح هذا الرابط. جرّب محتوى عامًا.</string>
+    <string name="engine_error_unavailable_title">المحتوى غير متاح أو تم حذفه</string>
+    <string name="engine_error_unavailable_hint">تحقق من الرابط في المتصفح. إن ظهر هناك أيضًا فهو غير موجود للعامة.</string>
+    <string name="engine_error_geo_title">المحتوى محجوب جغرافيًا</string>
+    <string name="engine_error_geo_hint">الموقع يمنع هذا المحتوى من منطقتك. لا يوجد تجاوز في هذا التطبيق.</string>
+    <string name="engine_error_unsupported_title">لا يوجد مستخرج يدعم هذا الرابط</string>
+    <string name="engine_error_unsupported_hint">الروابط المباشرة (mp4، mp3، m4a…) تعمل دائمًا. روابط الصفحات تحتاج مستخرجًا مدمجًا.</string>
+    <string name="engine_error_network_title">تعذّر الوصول إلى الموقع</string>
+    <string name="engine_error_network_hint">تحقق من الاتصال أو الشبكة الافتراضية (VPN) ثم أعد المحاولة.</string>
+    <string name="engine_error_timeout_title">انتهت مهلة الاتصال</string>
+    <string name="engine_error_timeout_hint">الموقع تأخر في الرد. أعد المحاولة على شبكة أسرع.</string>
+    <string name="engine_error_storage_title">لا توجد مساحة كافية</string>
+    <string name="engine_error_storage_hint">أفرغ مساحة ثم أعد المحاولة.</string>
+    <string name="engine_error_runtime_title">تعذّر تشغيل المحرك على هذا الجهاز</string>
+    <string name="engine_error_runtime_hint">قد تكون معمارية المعالج غير مدعومة. نزّل نسخة arm64-v8a للأجهزة الحديثة أو armeabi-v7a للأقدم، وأعد تثبيت التطبيق.</string>
+    <string name="engine_error_merge_title">تعذّر دمج الصوت والصورة</string>
+    <string name="engine_error_merge_hint">جرّب صيغة تحتوي صوتًا وصورة معًا بدل الصيغ المنفصلة.</string>
+    <string name="engine_error_forbidden_title">الموقع رفض الطلب</string>
+    <string name="engine_error_forbidden_hint">غالبًا بسبب حماية الوصول. حدّث المحرك أو جرّب رابطًا آخر.</string>
+    <string name="engine_error_unknown_title">تعذّر على المحرك قراءة هذا الرابط</string>
+    <string name="engine_error_unknown_hint">افتح «التفاصيل التقنية» لمعرفة السبب، أو حدّث المحرك ثم أعد الفحص.</string>
+
+    <string name="error_technical_details">التفاصيل التقنية</string>
+    <string name="error_hide_details">إخفاء التفاصيل</string>
+    <string name="error_update_engine">تحديث المحرك</string>
+    <string name="error_retry_action">إعادة الفحص</string>
+    <string name="error_dismiss">إغلاق</string>
+    <string name="engine_updating">جارٍ تحديث المحرك…</string>
+    <string name="downloaded_added">أُضيف إلى التنزيلات</string>
+
+    <string name="home_badge_engine">محرك yt-dlp</string>
+    <string name="home_badge_direct">روابط مباشرة</string>
+    <string name="home_quick_engine">المحرك والمواقع</string>
+    <string name="home_formats_count">%1$d صيغة متاحة</string>
+    <string name="home_ready_title">جاهز للتنزيل</string>
+    <string name="home_thumbnail_placeholder">معاينة</string>
+    <string name="home_more_formats">عرض %1$d صيغة أخرى</string>
+    <string name="home_trust_note">لا كوكيز، لا حسابات، لا تجاوز حماية. لا يُنزَّل شيء قبل تأكيدك.</string>
+
+    <string name="settings_build_info">معلومات البناء</string>
+    <string name="settings_build_version">الإصدار: %1$s (%2$d)</string>
+    <string name="settings_build_git">بصمة Git: %1$s</string>
+    <string name="settings_build_type">نوع البناء: %1$s</string>
+    <string name="settings_build_abi">معمارية المعالج: %1$s</string>
+    <string name="settings_engine_title">محرك الاستخراج</string>
+    <string name="settings_engine_loading">جارٍ قراءة إصدار المحرك…</string>
+    <string name="settings_engine_ready">إصدار yt-dlp: %1$s</string>
+    <string name="settings_engine_missing">لم يبدأ المحرك على هذا الجهاز</string>
+    <string name="settings_engine_update">تحديث المحرك الرسمي</string>
+    <string name="settings_engine_updated">تم تحديث المحرك</string>
+    <string name="settings_honesty_note">الحالة «تجريبي» تعني أن المحرك حقيقي لكن لم يُسجَّل اختبار لكل موقع على حدة. لا نعلن أي موقع «متحقَّق» دون اختبار مسجَّل.</string>
+
+    <string name="downloads_empty_title">لا تنزيلات بعد</string>
+    <string name="downloads_empty_hint">افحص رابطًا من الرئيسية ثم اختر الصيغة. ستظهر هنا مع التقدم والتحكم.</string>
+    <string name="library_empty_title">مكتبتك فارغة</string>
+    <string name="library_empty_hint">ما تنزّله يظهر هنا ويعمل دون إنترنت.</string>
+    <string name="library_items_count">%1$d عنصرًا محفوظًا</string>
+    <string name="downloads_active_count">%1$d قيد التنزيل</string>
 </resources>

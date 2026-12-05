@@ -4,6 +4,7 @@ import android.content.Context
 import com.karrar.downloadmanager.core.database.AppDatabase
 import com.karrar.downloadmanager.core.database.DownloadRepository
 import com.karrar.downloadmanager.core.database.LibraryRepository
+import com.karrar.downloadmanager.core.download.EngineControl
 import com.karrar.downloadmanager.core.download.DownloadManager
 import com.karrar.downloadmanager.core.download.LinkAnalyzer
 import com.karrar.downloadmanager.core.network.NetworkModule
@@ -31,6 +32,7 @@ class AppContainer(context: Context) {
     // Real yt-dlp engine is available for page URLs; direct file URLs still
     // go through DirectMediaAdapter first. Status remains EXPERIMENTAL.
     val ytDlpAdapter = YtDlpAdapter(app)
+    val engineControl: EngineControl = ytDlpAdapter
     val mediaExtractionEngine = com.karrar.downloadmanager.core.download.YtDlpMediaExtractionEngine(app)
     val registry = AdapterRegistry(
         ytDlpAdapter = ytDlpAdapter,
@@ -53,9 +55,9 @@ class AppContainer(context: Context) {
         mediaExtractionEngine = mediaExtractionEngine,
     )
 
-    val homeViewModel = HomeViewModel(linkAnalyzer, downloadManager, scope)
+    val homeViewModel = HomeViewModel(linkAnalyzer, downloadManager, scope, engineControl)
     val downloadsViewModel = DownloadsViewModel(downloadManager, scope)
     val libraryViewModel = LibraryViewModel(libraryRepository, scope)
-    val settingsViewModel = SettingsViewModel(settingsRepository, scope)
+    val settingsViewModel = SettingsViewModel(settingsRepository, scope, engineControl)
     val mainViewModel = MainViewModel()
 }

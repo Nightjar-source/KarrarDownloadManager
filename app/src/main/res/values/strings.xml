@@ -117,4 +117,69 @@
     <string name="engine_direct_note">Direct media links (mp4, m4a, mp3, webm…) are always handled by the built-in downloader.</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_last_crash">Last recorded crash</string>
+
+    <!-- v1.3.0: classified engine errors. The raw extractor line is never the primary message. -->
+    <string name="engine_error_bot_title">YouTube wants to confirm that you are not a bot</string>
+    <string name="engine_error_bot_hint">This is the site&#8217;s own decision, not an app defect. The app uses no cookies and no accounts, and does not try to bypass protection. Try again later or use another permitted link.</string>
+    <string name="engine_error_outdated_title">The site extractor is outdated or has changed</string>
+    <string name="engine_error_outdated_hint">Update the official yt-dlp engine, then inspect the link again. The update never runs automatically and collects no personal data.</string>
+    <string name="engine_error_login_title">This content needs a sign-in or an age check</string>
+    <string name="engine_error_login_hint">This build does not collect accounts or cookies, so this link cannot be opened. Try public content instead.</string>
+    <string name="engine_error_unavailable_title">The content is unavailable or deleted</string>
+    <string name="engine_error_unavailable_hint">Check the link in a browser. If it is missing there too, it is not public anymore.</string>
+    <string name="engine_error_geo_title">The content is geo-blocked</string>
+    <string name="engine_error_geo_hint">The site blocks this content from your region. This app has no bypass.</string>
+    <string name="engine_error_unsupported_title">No bundled extractor handles this link</string>
+    <string name="engine_error_unsupported_hint">Direct links (mp4, mp3, m4a…) always work. Page links need a bundled extractor.</string>
+    <string name="engine_error_network_title">The site could not be reached</string>
+    <string name="engine_error_network_hint">Check the connection or the VPN, then try again.</string>
+    <string name="engine_error_timeout_title">The connection timed out</string>
+    <string name="engine_error_timeout_hint">The site answered too slowly. Retry on a faster network.</string>
+    <string name="engine_error_storage_title">Not enough free space</string>
+    <string name="engine_error_storage_hint">Free some space, then try again.</string>
+    <string name="engine_error_runtime_title">The engine could not start on this device</string>
+    <string name="engine_error_runtime_hint">The CPU architecture may be unsupported. Install the arm64-v8a build on modern phones or armeabi-v7a on older ones.</string>
+    <string name="engine_error_merge_title">Audio and video could not be merged</string>
+    <string name="engine_error_merge_hint">Pick a format that already contains audio and video instead of separate streams.</string>
+    <string name="engine_error_forbidden_title">The site refused the request</string>
+    <string name="engine_error_forbidden_hint">Usually access protection. Update the engine or try another link.</string>
+    <string name="engine_error_unknown_title">The engine could not read this link</string>
+    <string name="engine_error_unknown_hint">Open the technical details to see the reason, or update the engine and inspect again.</string>
+
+    <string name="error_technical_details">Technical details</string>
+    <string name="error_hide_details">Hide details</string>
+    <string name="error_update_engine">Update engine</string>
+    <string name="error_retry_action">Inspect again</string>
+    <string name="error_dismiss">Dismiss</string>
+    <string name="engine_updating">Updating the engine…</string>
+    <string name="downloaded_added">Added to downloads</string>
+
+    <string name="home_badge_engine">yt-dlp engine</string>
+    <string name="home_badge_direct">Direct links</string>
+    <string name="home_quick_engine">Engine and sites</string>
+    <string name="home_formats_count">%1$d formats available</string>
+    <string name="home_ready_title">Ready to download</string>
+    <string name="home_thumbnail_placeholder">Preview</string>
+    <string name="home_more_formats">Show %1$d more formats</string>
+    <string name="home_trust_note">No cookies, no accounts, no protection bypass. Nothing downloads before you confirm.</string>
+
+    <string name="settings_build_info">Build information</string>
+    <string name="settings_build_version">Version: %1$s (%2$d)</string>
+    <string name="settings_build_git">Git commit: %1$s</string>
+    <string name="settings_build_type">Build type: %1$s</string>
+    <string name="settings_build_abi">CPU architecture: %1$s</string>
+    <string name="settings_engine_title">Extraction engine</string>
+    <string name="settings_engine_loading">Reading the engine version…</string>
+    <string name="settings_engine_ready">yt-dlp version: %1$s</string>
+    <string name="settings_engine_missing">The engine has not started on this device</string>
+    <string name="settings_engine_update">Update the official engine</string>
+    <string name="settings_engine_updated">Engine updated</string>
+    <string name="settings_honesty_note">Experimental means the engine is real but no per-site test is recorded. No site is marked Verified without a recorded test.</string>
+
+    <string name="downloads_empty_title">No downloads yet</string>
+    <string name="downloads_empty_hint">Inspect a link on Home, then pick a format. It will appear here with progress and controls.</string>
+    <string name="library_empty_title">Your library is empty</string>
+    <string name="library_empty_hint">What you download shows up here and works offline.</string>
+    <string name="library_items_count">%1$d saved items</string>
+    <string name="downloads_active_count">%1$d in progress</string>
 </resources>
