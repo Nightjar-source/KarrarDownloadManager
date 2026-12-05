@@ -27,17 +27,39 @@ class EngineErrorTextTest {
     }
 
     @Test
-    fun `keeps only the first non-blank line`() {
+    fun `ERROR lines win over stray progress fragments like dk0`() {
+        // Field report: a stray three-character progress fragment was shown as
+        // the whole error. A real ERROR line must take precedence.
+        val text = EngineErrorText.sanitize(
+            RuntimeException("dk0\nWARNING: noisy\nERROR: [youtube] NS2_HCxkLkk: Video unavailable")
+        )
+        assertTrue(text.startsWith("ERROR: [youtube]"))
+        assertTrue(text.contains("Video unavailable"))
+    }
+
+    @Test
+    fun `tracebacks keep the cause lines`() {
+        val text = EngineErrorText.sanitize(
+            RuntimeException(
+                "Traceback (most recent call last):\n  File \"x\", line 1\nKeyError: dk0"
+            )
+        )
+        assertTrue(text.startsWith("Traceback (most recent call last):"))
+        assertTrue(text.contains("KeyError: dk0"))
+    }
+
+    @Test
+    fun `first lines are kept when there is no level marker`() {
         val text = EngineErrorText.sanitize(
             RuntimeException("\n\n  first line  \nsecond line")
         )
-        assertEquals("first line", text)
+        assertEquals("first line · second line", text)
     }
 
     @Test
     fun `caps very long output`() {
         val text = EngineErrorText.sanitize(RuntimeException("x".repeat(500)))
-        assertTrue(text.length <= 180)
+        assertTrue(text.length <= 300)
         assertTrue(text.endsWith("…"))
     }
 
@@ -46,5 +68,15 @@ class EngineErrorTextTest {
         assertEquals("fallback", EngineErrorText.sanitize(null, "fallback"))
         assertEquals("fallback", EngineErrorText.sanitize(RuntimeException("   \n "), "fallback"))
         assertEquals("", EngineErrorText.sanitize(null))
+    }
+
+    @Test
+    fun `full keeps untruncated cause chain for diagnostics`() {
+        val cause = IllegalStateException("root cause dk0")
+        val error = RuntimeException("outer", cause)
+        val text = EngineErrorText.full(error)
+        assertTrue(text.contains("outer"))
+        assertTrue(text.contains("root cause dk0"))
+        assertTrue(text.contains("caused by"))
     }
 }

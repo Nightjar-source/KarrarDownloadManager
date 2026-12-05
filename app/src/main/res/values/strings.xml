@@ -182,4 +182,8 @@
     <string name="library_empty_hint">What you download shows up here and works offline.</string>
     <string name="library_items_count">%1$d saved items</string>
     <string name="downloads_active_count">%1$d in progress</string>
+    <string name="copy_details">Copy details</string>
+    <string name="engine_self_test">Check engine</string>
+    <string name="engine_self_test_running">Checking engine…</string>
+    <string name="engine_diag_hint">If the engine keeps failing, tap Check engine then Copy details and share the text. No personal data is stored.</string>
 </resources>

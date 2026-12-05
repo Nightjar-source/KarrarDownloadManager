@@ -9,10 +9,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
@@ -32,8 +35,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.karrar.downloadmanager.BuildConfig
 import com.karrar.downloadmanager.R
@@ -132,6 +138,9 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
         }
 
         item(key = "engine") {
+            val engineSelfTesting by viewModel.engineSelfTesting.collectAsState()
+            val engineReport by viewModel.engineReport.collectAsState()
+            val clipboard = LocalClipboardManager.current
             SettingsCard(title = stringResource(R.string.settings_engine_title)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -155,23 +164,56 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-                FilledTonalButton(
-                    onClick = viewModel::updateEngine,
-                    enabled = !engineUpdating,
-                    shape = RoundedCornerShape(50),
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.SystemUpdate,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        stringResource(
-                            if (engineUpdating) R.string.engine_updating
-                            else R.string.settings_engine_update
+                    FilledTonalButton(
+                        onClick = viewModel::updateEngine,
+                        enabled = !engineUpdating,
+                        shape = RoundedCornerShape(50),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.SystemUpdate,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
                         )
-                    )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            stringResource(
+                                if (engineUpdating) R.string.engine_updating
+                                else R.string.settings_engine_update
+                            )
+                        )
+                    }
+                    FilledTonalButton(
+                        onClick = viewModel::runSelfTest,
+                        enabled = !engineSelfTesting,
+                        shape = RoundedCornerShape(50),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Build,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            stringResource(
+                                if (engineSelfTesting) R.string.engine_self_test_running
+                                else R.string.engine_self_test
+                            )
+                        )
+                    }
+                    if (engineReport.isNotBlank()) {
+                        FilledTonalButton(
+                            onClick = {
+                                clipboard.setText(AnnotatedString(engineReport))
+                            },
+                            shape = RoundedCornerShape(50),
+                        ) {
+                            Text(stringResource(R.string.copy_details))
+                        }
+                    }
                 }
                 engineNotice?.let { notice ->
                     Row(
@@ -198,6 +240,29 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
+                if (engineReport.isNotBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ) {
+                        Text(
+                            text = engineReport,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontFamily = FontFamily.Monospace,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 240.dp)
+                                .verticalScroll(rememberScrollState())
+                                .padding(12.dp),
+                        )
+                    }
+                }
+                Text(
+                    text = stringResource(R.string.engine_diag_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Text(
                     text = stringResource(R.string.settings_honesty_note),
                     style = MaterialTheme.typography.bodySmall,

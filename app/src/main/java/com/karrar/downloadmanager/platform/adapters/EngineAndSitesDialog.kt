@@ -226,7 +226,7 @@ fun EngineAndSitesDialog(
                         errorText = null
                         updateError = null
                         scope.launch {
-                            when (val result = engine.updateEngine()) {
+                            when (val result = engine.update()) {
                                 is Outcome.Success -> {
                                     message = if (result.value == "ALREADY_UP_TO_DATE") {
                                         updateAlreadyMsg

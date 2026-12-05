@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -35,7 +36,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.karrar.downloadmanager.R
@@ -63,6 +66,7 @@ fun EngineErrorCard(
     var showDetails by remember(reason) { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
     val unknownDetail = stringResource(R.string.error_unknown)
+    val clipboard = LocalClipboardManager.current
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -144,6 +148,20 @@ fun EngineErrorCard(
                         ),
                         maxLines = 1,
                     )
+                }
+                TextButton(
+                    onClick = {
+                        clipboard.setText(AnnotatedString(reason.ifBlank { unknownDetail }))
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = scheme.onErrorContainer),
+                ) {
+                    Icon(
+                        Icons.Filled.ContentCopy,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.copy_details), maxLines = 1)
                 }
             }
 

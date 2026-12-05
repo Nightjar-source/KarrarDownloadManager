@@ -182,4 +182,8 @@
     <string name="library_empty_hint">ما تنزّله يظهر هنا ويعمل دون إنترنت.</string>
     <string name="library_items_count">%1$d عنصرًا محفوظًا</string>
     <string name="downloads_active_count">%1$d قيد التنزيل</string>
+    <string name="copy_details">نسخ التفاصيل</string>
+    <string name="engine_self_test">فحص المحرك</string>
+    <string name="engine_self_test_running">جارٍ فحص المحرك…</string>
+    <string name="engine_diag_hint">عند استمرار الفشل، اضغط «فحص المحرك» ثم «نسخ التفاصيل» وأرسل النص. لا تُخزَّن بيانات شخصية.</string>
 </resources>

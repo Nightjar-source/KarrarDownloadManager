@@ -36,11 +36,18 @@ class SettingsViewModel(
     private val _engineUpdating = MutableStateFlow(false)
     val engineUpdating: StateFlow<Boolean> = _engineUpdating.asStateFlow()
 
+    private val _engineSelfTesting = MutableStateFlow(false)
+    val engineSelfTesting: StateFlow<Boolean> = _engineSelfTesting.asStateFlow()
+
     private val _engineNotice = MutableStateFlow<Int?>(null)
     val engineNotice: StateFlow<Int?> = _engineNotice.asStateFlow()
 
     private val _engineError = MutableStateFlow<AppError?>(null)
     val engineError: StateFlow<AppError?> = _engineError.asStateFlow()
+
+    /** Last self-test report, or the recorded engine diagnostics. */
+    private val _engineReport = MutableStateFlow("")
+    val engineReport: StateFlow<String> = _engineReport.asStateFlow()
 
     init {
         refreshEngine()
@@ -55,6 +62,7 @@ class SettingsViewModel(
             _engineLoading.value = true
             _engineVersion.value = runCatching { engine.versionName() }.getOrNull()
             _engineLoading.value = false
+            refreshReport()
         }
     }
 
@@ -76,8 +84,34 @@ class SettingsViewModel(
                 _engineError.value = AppError.Engine(EngineErrorText.sanitize(t, "engine update failed"))
             } finally {
                 _engineUpdating.value = false
+                refreshReport()
             }
         }
+    }
+
+    /**
+     * Runs the engine in-process (no internet link needed) and shows the real
+     * output, so a failure can be reported precisely instead of as a fragment.
+     */
+    fun runSelfTest() {
+        if (_engineSelfTesting.value) return
+        scope.launch {
+            _engineSelfTesting.value = true
+            _engineError.value = null
+            try {
+                val report = runCatching { engine.selfTest() }.getOrElse { error ->
+                    EngineErrorText.full(error).ifBlank { "self test failed" }
+                }
+                _engineReport.value = report
+                _engineVersion.value = runCatching { engine.versionName() }.getOrNull()
+            } finally {
+                _engineSelfTesting.value = false
+            }
+        }
+    }
+
+    fun refreshReport() {
+        _engineReport.value = runCatching { engine.diagnostics() }.getOrDefault("")
     }
 
     fun consumeEngineNotice() {

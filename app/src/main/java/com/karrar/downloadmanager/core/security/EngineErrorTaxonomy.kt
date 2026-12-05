@@ -102,6 +102,14 @@ object EngineErrorTaxonomy {
         "ffmpeg not found",
         "exec format error",
         "cannot execute",
+        "cannot run program",
+        "permission denied",
+        "dlopen failed",
+        "library not found",
+        "cannot link executable",
+        "instance not initialized",
+        "can't find any python library",
+        "couldn't find python",
     )
 
     private val STORAGE_MARKERS = listOf(
