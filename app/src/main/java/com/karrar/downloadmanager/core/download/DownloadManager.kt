@@ -367,14 +367,23 @@ class DownloadManager(
                     if (current != null) {
                         repository.update(
                             current.copy(
-                                bytesDownloaded = progress.bytesDownloaded,
-                                totalBytes = progress.totalBytes,
-                                speedBps = progress.speedBps,
-                                etaSeconds = progress.etaSeconds,
+                                bytesDownloaded = maxOf(current.bytesDownloaded, progress.bytesDownloaded),
+                                totalBytes = progress.totalBytes ?: current.totalBytes,
+                                speedBps = progress.speedBps ?: current.speedBps,
+                                etaSeconds = progress.etaSeconds ?: current.etaSeconds,
                                 updatedAt = now(),
                             )
                         )
                     }
+                    // Live phone notification with honest progress.
+                    com.karrar.downloadmanager.core.download.DownloadService.notifyProgress(
+                        context,
+                        item.id,
+                        item.title,
+                        if (progress.totalBytes != null && progress.totalBytes > 0) {
+                            (progress.bytesDownloaded.toFloat() / progress.totalBytes.toFloat()).coerceIn(0f, 1f)
+                        } else progress.percent?.div(100f)?.coerceIn(0f, 1f),
+                    )
                     onProgress(progress.bytesDownloaded)
                 }
             },
@@ -405,8 +414,16 @@ class DownloadManager(
                     )
                 )
                 repository.update(completed)
+                com.karrar.downloadmanager.core.download.DownloadService.notifyDone(
+                    context, item.id, completed.title, ok = true,
+                )
             }
-            is DownloadResult.Failure -> throw AppErrorException(AppError.Engine(result.message))
+            is DownloadResult.Failure -> {
+                com.karrar.downloadmanager.core.download.DownloadService.notifyDone(
+                    context, item.id, item.title, ok = false, detail = result.message.take(120),
+                )
+                throw AppErrorException(AppError.Engine(result.message))
+            }
             DownloadResult.Cancelled -> {
                 if (pauseSignals[item.id] != null) throw PauseSignal(0L)
                 throw CancellationException("cancelled")

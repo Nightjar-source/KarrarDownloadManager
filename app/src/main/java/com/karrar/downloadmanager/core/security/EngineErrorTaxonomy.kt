@@ -47,6 +47,13 @@ enum class EngineFailureKind {
     /** The site answered with an explicit refusal (typically HTTP 403). */
     FORBIDDEN,
 
+    /**
+     * The content is not public for everyone / not visible to certain
+     * audiences. Honestly surfaced; NOT bypassed. No account/cookie/age
+     * verification is used by design.
+     */
+    AUDIENCE_RESTRICTED,
+
     /** Nothing matched. */
     UNKNOWN,
 }
@@ -62,6 +69,7 @@ object EngineErrorTaxonomy {
             text.hasAny(STORAGE_MARKERS) -> EngineFailureKind.STORAGE
             text.hasAny(BOT_MARKERS) -> EngineFailureKind.BOT_CHECK
             text.hasAny(LOGIN_MARKERS) -> EngineFailureKind.LOGIN_REQUIRED
+            text.hasAny(AUDIENCE_MARKERS) -> EngineFailureKind.AUDIENCE_RESTRICTED
             text.hasAny(GEO_MARKERS) -> EngineFailureKind.GEO_BLOCKED
             text.hasAny(UNAVAILABLE_MARKERS) -> EngineFailureKind.UNAVAILABLE
             text.hasAny(UNSUPPORTED_MARKERS) -> EngineFailureKind.UNSUPPORTED
@@ -146,6 +154,19 @@ object EngineErrorTaxonomy {
         "inappropriate for some users",
         "account required",
         "authentication required",
+    )
+
+    private val AUDIENCE_MARKERS = listOf(
+        "isn't available to everyone",
+        "is not available to everyone",
+        "can't be seen by certain audiences",
+        "cannot be seen by certain audiences",
+        "not available to everyone",
+        "audience restriction",
+        "restricted audience",
+        "not available for everyone",
+        "this content isn't available",
+        "content is not available to you",
     )
 
     private val GEO_MARKERS = listOf(

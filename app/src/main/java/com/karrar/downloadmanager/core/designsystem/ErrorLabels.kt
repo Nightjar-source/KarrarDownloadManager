@@ -45,6 +45,7 @@ fun engineFailureTitle(kind: EngineFailureKind): Int = when (kind) {
     EngineFailureKind.RUNTIME -> R.string.engine_error_runtime_title
     EngineFailureKind.MERGE -> R.string.engine_error_merge_title
     EngineFailureKind.FORBIDDEN -> R.string.engine_error_forbidden_title
+    EngineFailureKind.AUDIENCE_RESTRICTED -> R.string.engine_error_audience_title
     EngineFailureKind.UNKNOWN -> R.string.engine_error_unknown_title
 }
 
@@ -62,5 +63,6 @@ fun engineFailureHint(kind: EngineFailureKind): Int = when (kind) {
     EngineFailureKind.RUNTIME -> R.string.engine_error_runtime_hint
     EngineFailureKind.MERGE -> R.string.engine_error_merge_hint
     EngineFailureKind.FORBIDDEN -> R.string.engine_error_forbidden_hint
+    EngineFailureKind.AUDIENCE_RESTRICTED -> R.string.engine_error_audience_hint
     EngineFailureKind.UNKNOWN -> R.string.engine_error_unknown_hint
 }

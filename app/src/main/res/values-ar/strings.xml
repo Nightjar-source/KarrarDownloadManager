@@ -186,4 +186,18 @@
     <string name="engine_self_test">فحص المحرك</string>
     <string name="engine_self_test_running">جارٍ فحص المحرك…</string>
     <string name="engine_diag_hint">عند استمرار الفشل، اضغط «فحص المحرك» ثم «نسخ التفاصيل» وأرسل النص. لا تُخزَّن بيانات شخصية.</string>
+    <string name="notification_channel_done">اكتمال التنزيل</string>
+    <string name="notification_done">اكتمل التنزيل</string>
+    <string name="notification_failed">فشل التنزيل</string>
+    <string name="engine_error_audience_title">المحتوى غير متاح للجميع / مقيّد الجمهور</string>
+    <string name="engine_error_audience_hint">الموقع يمنع هذا المنشور لجمهور معيّن (عمر/جمهور أو ليس عامًا للجميع). التطبيق لا يستخدم حسابًا أو كوكيز أو تحقق عمر ولا يتجاوز القيود. جرّب رابطًا عامًا فعلًا؛ لا يمكن تنزيل المحتوى المحظور.</string>
+    <string name="nav_browser">متصفح</string>
+    <string name="browser_title">متصفح داخلي</string>
+    <string name="browser_back">رجوع</string>
+    <string name="browser_forward">تقدّم</string>
+    <string name="browser_reload">تحديث</string>
+    <string name="browser_address">العنوان</string>
+    <string name="browser_go">اذهب</string>
+    <string name="browser_download">تنزيل</string>
+    <string name="open_browser">فتح المتصفح الداخلي</string>
 </resources>

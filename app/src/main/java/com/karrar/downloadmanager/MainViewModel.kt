@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-enum class Route { HOME, DOWNLOADS, LIBRARY, PLAYER, SETTINGS }
+enum class Route { HOME, DOWNLOADS, LIBRARY, PLAYER, SETTINGS, BROWSER }
 
 class MainViewModel : ViewModel() {
     private val _route = MutableStateFlow(Route.HOME)

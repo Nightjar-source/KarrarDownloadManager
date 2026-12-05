@@ -48,6 +48,11 @@ class MainActivity : ComponentActivity() {
         // colours are handled automatically by ComponentActivity.enableEdgeToEdge().
         enableEdgeToEdge()
 
+        // Edge-to-edge + transparent system bars. We draw our own scrim.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
+
         setContent {
             AppTheme(settings = container.settingsRepository.settings) {
                 AppRoot(

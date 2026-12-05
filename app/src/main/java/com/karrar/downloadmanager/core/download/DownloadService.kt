@@ -27,13 +27,21 @@ class DownloadService : Service() {
     private fun createChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = getSystemService(NotificationManager::class.java)
-        val existing = manager.getNotificationChannel(CHANNEL_ID)
-        if (existing == null) {
+        if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_ID,
                     getString(R.string.notification_channel),
                     NotificationManager.IMPORTANCE_LOW
+                )
+            )
+        }
+        if (manager.getNotificationChannel(CHANNEL_DONE) == null) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    CHANNEL_DONE,
+                    getString(R.string.notification_channel_done),
+                    NotificationManager.IMPORTANCE_DEFAULT
                 )
             )
         }
@@ -56,7 +64,9 @@ class DownloadService : Service() {
 
     companion object {
         private const val CHANNEL_ID = "downloads"
+        private const val CHANNEL_DONE = "downloads_done"
         private const val NOTIFICATION_ID = 1001
+        private const val BASE = 10_000
 
         fun start(context: Context) {
             ContextCompat.startForegroundService(context, Intent(context, DownloadService::class.java))
@@ -64,6 +74,53 @@ class DownloadService : Service() {
 
         fun stop(context: Context) {
             context.stopService(Intent(context, DownloadService::class.java))
+        }
+
+        /** Live per-download notification with real progress (never fabricated). */
+        fun notifyProgress(
+            context: Context,
+            id: Long,
+            title: String,
+            percent: Float?,
+            ongoing: Boolean = true,
+        ) {
+            val manager = context.getSystemService(NotificationManager::class.java) ?: return
+            val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Notification.Builder(context, CHANNEL_ID)
+            } else {
+                @Suppress("DEPRECATION")
+                Notification.Builder(context)
+            }
+            builder
+                .setSmallIcon(R.drawable.ic_app)
+                .setContentTitle(title.take(60))
+                .setOnlyAlertOnce(true)
+                .setOngoing(ongoing)
+                .setCategory(Notification.CATEGORY_PROGRESS)
+                .setProgress(100, percent?.let { (it * 100).toInt().coerceIn(0, 100) } ?: 0, percent == null)
+            manager.notify(BASE + (id.toInt() % 1000), builder.build())
+        }
+
+        /** Completion notification: real result, real file name. */
+        fun notifyDone(context: Context, id: Long, title: String, ok: Boolean, detail: String? = null) {
+            val manager = context.getSystemService(NotificationManager::class.java) ?: return
+            val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Notification.Builder(context, CHANNEL_DONE)
+            } else {
+                @Suppress("DEPRECATION")
+                Notification.Builder(context)
+            }
+            builder
+                .setSmallIcon(R.drawable.ic_app)
+                .setContentTitle(title.take(60))
+                .setContentText(
+                    detail ?: if (ok) context.getString(R.string.notification_done)
+                    else context.getString(R.string.notification_failed)
+                )
+                .setOngoing(false)
+                .setAutoCancel(true)
+                .setCategory(Notification.CATEGORY_STATUS)
+            manager.notify(BASE + 500 + (id.toInt() % 1000), builder.build())
         }
     }
 }

@@ -1,4 +1,4 @@
-package com.karrar.downloadmanager.feature.home
+﻿package com.karrar.downloadmanager.feature.home
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -70,7 +70,11 @@ import com.karrar.downloadmanager.core.model.SupportStatus
 import kotlinx.coroutines.delay
 
 @Composable
-fun HomeScreen(viewModel: HomeViewModel, onShowPlatforms: () -> Unit) {
+fun HomeScreen(
+    viewModel: HomeViewModel,
+    onShowPlatforms: () -> Unit,
+    onOpenBrowser: () -> Unit = {},
+) {
     val input by viewModel.input.collectAsState()
     val loading by viewModel.loading.collectAsState()
     val media by viewModel.media.collectAsState()
@@ -186,7 +190,7 @@ fun HomeScreen(viewModel: HomeViewModel, onShowPlatforms: () -> Unit) {
             }
         }
 
-        item(key = "footer") { SupportFooter(onShowPlatforms) }
+        item(key = "footer") { SupportFooter(onShowPlatforms, onOpenBrowser) }
     }
 }
 
@@ -478,7 +482,7 @@ private fun FormatRow(format: MediaFormat, onDownload: () -> Unit) {
 }
 
 @Composable
-private fun SupportFooter(onShowPlatforms: () -> Unit) {
+private fun SupportFooter(onShowPlatforms: () -> Unit, onOpenBrowser: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -499,6 +503,9 @@ private fun SupportFooter(onShowPlatforms: () -> Unit) {
             )
             TextButton(onClick = onShowPlatforms, shape = RoundedCornerShape(50)) {
                 Text(stringResource(R.string.home_quick_engine))
+            }
+            TextButton(onClick = onOpenBrowser, shape = RoundedCornerShape(50)) {
+                Text(stringResource(R.string.open_browser))
             }
         }
     }

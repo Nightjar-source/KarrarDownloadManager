@@ -1,4 +1,4 @@
-package com.karrar.downloadmanager
+﻿package com.karrar.downloadmanager
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
@@ -15,11 +15,17 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -92,13 +98,15 @@ fun AppRoot(
     val pane = rememberLayoutPane()
     val usesRail = pane.usesRail
 
-    Row(modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize()) {
+    Row(modifier = Modifier.fillMaxSize()) {
         if (usesRail) {
             NavigationRailColumn(targets, route, container.mainViewModel)
             Spacer(Modifier.width(8.dp))
         }
         Scaffold(
             modifier = Modifier.weight(1f),
+            containerColor = Color.Transparent,
             bottomBar = {
                 if (!usesRail) CompactNavigationBar(targets, route, container.mainViewModel)
             }
@@ -119,6 +127,7 @@ fun AppRoot(
                         Route.HOME -> HomeScreen(
                             viewModel = container.homeViewModel,
                             onShowPlatforms = { container.mainViewModel.setShowPlatforms(true) },
+                            onOpenBrowser = { container.mainViewModel.navigate(Route.BROWSER) },
                         )
                         Route.DOWNLOADS -> DownloadsScreen(
                             viewModel = container.downloadsViewModel,
@@ -133,6 +142,15 @@ fun AppRoot(
                             onBack = { container.mainViewModel.onBack() },
                         )
                         Route.SETTINGS -> SettingsScreen(viewModel = container.settingsViewModel)
+                        Route.BROWSER -> com.karrar.downloadmanager.feature.browser.BrowserScreen(
+                            startUrl = "",
+                            onHome = { container.mainViewModel.navigate(Route.HOME) },
+                            onDownloadCurrentUrl = { url ->
+                                container.mainViewModel.navigate(Route.HOME)
+                                container.homeViewModel.onInput(url)
+                                container.homeViewModel.analyze()
+                            },
+                        )
                     }
                 }
             }
@@ -146,6 +164,36 @@ fun AppRoot(
             onDismiss = { container.mainViewModel.setShowPlatforms(false) },
         )
     }
+
+    // Draw a translucent scrim under the status bar so icons stay legible while
+    // content scrolls beneath it; height tracks the real status-bar inset.
+    StatusBarProtection(color = MaterialTheme.colorScheme.surfaceContainer)
+    } // Box
+}
+
+/** Translucent top scrim for edge-to-edge; drawn after content. */
+@Composable
+private fun StatusBarProtection(
+    color: Color = MaterialTheme.colorScheme.surfaceContainer,
+) {
+    Spacer(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(
+                with(LocalDensity.current) {
+                    (WindowInsets.statusBars.getTop(this) * 1.2f).toDp()
+                }
+            )
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        color.copy(alpha = 1f),
+                        color.copy(alpha = 0.8f),
+                        Color.Transparent,
+                    )
+                )
+            )
+    )
 }
 
 @Composable

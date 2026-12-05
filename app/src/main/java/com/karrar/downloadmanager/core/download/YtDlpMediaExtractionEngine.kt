@@ -108,20 +108,38 @@ class YtDlpMediaExtractionEngine(private val context: Context) : MediaExtraction
             "%(title).80s [%(id)s].%(ext)s"
         ).absolutePath
 
+        // yt-dlp's native downloader is used (no external `libaria2c.so`
+        // invocation): that transport silently produced no file / no progress on
+        // some Android devices. A combined "video+audio" selector is preferred
+        // when the caller picks a video-only format, so a real file with sound
+        // is produced; we always fall back to the format alone, then best.
+        val audioOnly = request.audioOnly
+        val selector = when {
+            audioOnly -> formatId
+            formatId == "best" -> "bestvideo+bestaudio/best"
+            formatId.isBlank() -> "bestvideo+bestaudio/best"
+            formatId.contains('+') -> formatId
+            formatId.startsWith("best", ignoreCase = true) -> formatId
+            else -> "$formatId+bestaudio/$formatId/best"
+        }
+        val needsMerge = !audioOnly && (
+            selector.contains('+') || selector.startsWith("bestvideo", ignoreCase = true)
+            )
+
         val ytRequest = YoutubeDLRequest(source)
             .addOption("--no-playlist")
             .addOption("--no-mtime")
             .addOption("--newline")
             .addOption("--progress")
+            .addOption("--no-part")
             .addOption("--print", "after_move:filepath")
-            .addOption("-f", formatId)
+            .addOption("-f", selector)
             .addOption("-o", outputTemplate)
-            .addOption("--downloader", "libaria2c.so")
 
-        if (formatId.contains('+') || formatId.contains("bestvideo")) {
+        if (needsMerge) {
             ytRequest.addOption("--merge-output-format", "mp4")
         }
-        if (request.audioOnly) {
+        if (audioOnly) {
             ytRequest.addOption("--extract-audio")
                 .addOption("--audio-format", "mp3")
                 .addOption("--audio-quality", "0")
@@ -135,11 +153,20 @@ class YtDlpMediaExtractionEngine(private val context: Context) : MediaExtraction
                 ytRequest,
                 processId,
                 callback = { percent, etaSeconds, line ->
+                    // Honest progress only: numbers come from yt-dlp's own
+                    // `[download] X% of <size>` output; bytes are derived from
+                    // the reported total, never invented. When totals are
+                    // unknown, `percent` is still forwarded.
+                    val safePercent = percent.takeIf { it >= 0f }
+                    val total = parseReportedTotal(line)
+                    val downloaded = if (safePercent != null && total != null) {
+                        (safePercent / 100f * total).toLong().coerceIn(0L, total)
+                    } else 0L
                     onProgress(
                         DownloadProgress(
-                            percent = percent.takeIf { it >= 0f },
-                            bytesDownloaded = 0L,
-                            totalBytes = null,
+                            percent = safePercent,
+                            bytesDownloaded = downloaded,
+                            totalBytes = total,
                             speedBps = null,
                             etaSeconds = etaSeconds.takeIf { it >= 0L },
                             state = DownloadState.DOWNLOADING,
@@ -149,14 +176,18 @@ class YtDlpMediaExtractionEngine(private val context: Context) : MediaExtraction
             )
             if (response.exitCode != 0) {
                 return@withContext DownloadResult.Failure(
-                    response.err.ifBlank { response.out }.take(MAX_MESSAGE)
+                    EngineErrorText.pick(response.err.ifBlank { response.out })
+                        ?: response.err.ifBlank { response.out }.take(MAX_MESSAGE)
                 )
             }
             val file = extractOutputPath(response.out, outputDir)
                 ?: outputDir.listFiles()
-                    ?.filter { it.isFile }
+                    ?.filter { it.isFile && !it.name.endsWith(".part") && !it.name.endsWith(".ytdl") }
                     ?.maxByOrNull { it.lastModified() }
-                ?: return@withContext DownloadResult.Failure("download finished but no output file was found")
+                ?: return@withContext DownloadResult.Failure(
+                    EngineErrorText.pick(response.err.ifBlank { response.out })
+                        ?: "download finished but no output file was found"
+                )
 
             val mime = mimeFor(file.extension)
             val kind = DirectMediaAdapter.mediaKind(mime)
@@ -297,6 +328,17 @@ class YtDlpMediaExtractionEngine(private val context: Context) : MediaExtraction
         return result
     }
 
+    private fun parseReportedTotal(line: String): Long? = REPORTED_TOTAL.find(line)?.let { match ->
+        val number = match.groupValues[1].toDoubleOrNull() ?: return null
+        val multiplier = when (match.groupValues[2].lowercase()) {
+            "kib", "kb" -> 1024.0
+            "mib", "mb" -> 1024.0 * 1024.0
+            "gib", "gb" -> 1024.0 * 1024.0 * 1024.0
+            else -> 1.0
+        }
+        (number * multiplier).toLong().takeIf { it > 0L }
+    }
+
     private fun extractOutputPath(out: String, outputDir: File): File? {
         val lines = out.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
         lines.asReversed().forEach { line ->
@@ -327,5 +369,8 @@ class YtDlpMediaExtractionEngine(private val context: Context) : MediaExtraction
     private companion object {
         const val MAX_MESSAGE = 400
         val EXTRACTOR_NAME = Regex("""[A-Za-z0-9_:-]+""")
+        // yt-dlp `[download] 45.2% of ~ 3.47MiB at ...` / `of 3.47MiB`.
+        val REPORTED_TOTAL =
+            Regex("""of\s+~?\s*(\d+(?:\.\d+)?)\s*(KiB|MiB|GiB|KB|MB|GB|B|bytes)""", RegexOption.IGNORE_CASE)
     }
 }

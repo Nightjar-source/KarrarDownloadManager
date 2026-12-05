@@ -186,4 +186,18 @@
     <string name="engine_self_test">Check engine</string>
     <string name="engine_self_test_running">Checking engine…</string>
     <string name="engine_diag_hint">If the engine keeps failing, tap Check engine then Copy details and share the text. No personal data is stored.</string>
+    <string name="notification_channel_done">Download finished</string>
+    <string name="notification_done">Download finished</string>
+    <string name="notification_failed">Download failed</string>
+    <string name="engine_error_audience_title">Content not available to everyone / audience-restricted</string>
+    <string name="engine_error_audience_hint">The site blocks this post for a specific audience (age/audience, or not public for everyone). The app uses no account, no cookies, no age verification and does not bypass restrictions. Try a truly public link; restricted content cannot be downloaded.</string>
+    <string name="nav_browser">Browser</string>
+    <string name="browser_title">Internal browser</string>
+    <string name="browser_back">Back</string>
+    <string name="browser_forward">Forward</string>
+    <string name="browser_reload">Reload</string>
+    <string name="browser_address">Address</string>
+    <string name="browser_go">Go</string>
+    <string name="browser_download">Download</string>
+    <string name="open_browser">Open internal browser</string>
 </resources>
