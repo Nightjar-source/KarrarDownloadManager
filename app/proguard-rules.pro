@@ -23,8 +23,9 @@
 # it needs at runtime: release builds then crash unzipping the bundled Python
 # runtime with `java.lang.NoClassDefFoundError` / `class X is not a concrete
 # class`. Keep the whole library. Commons IO is used for copying.
--keep class org.apache.commons.** { *; }
--keepnames class org.apache.commons.** { *; }
+-keep class org.apache.commons.compress.** { *; }
+-keepnames class org.apache.commons.compress.** { *; }
+-keep class org.apache.commons.io.** { *; }
 
 -dontwarn org.apache.commons.**
 
