@@ -494,15 +494,25 @@ class YtDlpAdapter(private val context: Context) : PlatformAdapter, EngineContro
 
     private fun looksLikeZipApp(file: File): Boolean {
         if (!file.exists() || file.length() < 1_000_000L) return false
+        // yt-dlp's official `yt-dlp` asset is a zipapp: `PK` at offset 0, or a
+        // `#!/usr/bin/env python3` shebang line followed by the zip. Scan the
+        // first 8 KB instead of assuming byte 0.
         return runCatching {
-            file.inputStream().use { stream ->
-                val head = ByteArray(4)
-                stream.read(head) == 4 &&
-                    head[0] == 'P'.code.toByte() &&
-                    head[1] == 'K'.code.toByte() &&
-                    head[2] == 3.toByte() &&
-                    head[3] == 4.toByte()
+            val head = ByteArray(8_192)
+            val read = file.inputStream().use { it.read(head) }
+            if (read <= 0) return@runCatching false
+            val bytes = head.copyOf(read)
+            val window = 8_192
+            var i = 0
+            while (i + 3 < bytes.size && i < window) {
+                if (bytes[i] == 'P'.code.toByte() &&
+                    bytes[i + 1] == 'K'.code.toByte() &&
+                    bytes[i + 2] == 3.toByte() &&
+                    bytes[i + 3] == 4.toByte()
+                ) return@runCatching true
+                i++
             }
+            false
         }.getOrDefault(false)
     }
 

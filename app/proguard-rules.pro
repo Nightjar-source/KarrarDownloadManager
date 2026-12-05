@@ -1,4 +1,4 @@
-# Release keep rules for R8 (full mode). Verified by CI task
+﻿# Release keep rules for R8 (full mode). Verified by CI task
 # :app:minifyReleaseWithR8 — no local Gradle build in this environment.
 #
 # Kotlin serialization generated serializers are looked up reflectively.
@@ -18,6 +18,17 @@
 -keep class com.fasterxml.jackson.** { *; }
 -dontwarn com.yausername.**
 -dontwarn com.fasterxml.jackson.**
+# Apache Commons Compress is invoked by youtubedl-common's ZipUtils.unzip and
+# uses reflection/service-loading internally. Without keeps, R8 renames a class
+# it needs at runtime: release builds then crash unzipping the bundled Python
+# runtime with `java.lang.NoClassDefFoundError` / `class X is not a concrete
+# class`. Keep the whole library. Commons IO is used for copying.
+-keep class org.apache.commons.** { *; }
+-keepnames class org.apache.commons.** { *; }
+
+-dontwarn org.apache.commons.**
+
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 # Media3 / OkHttp use reflection/service loading on some OEM paths.
 -keep class androidx.media3.** { *; }
 -dontwarn androidx.media3.**
