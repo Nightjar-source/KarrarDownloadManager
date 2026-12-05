@@ -23,8 +23,8 @@ android {
         applicationId = "com.karrar.downloadmanager"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 141
-        versionName = "1.4.1"
+        versionCode = 142
+        versionName = "1.4.2"
         // Provenance shown in Settings: proves which commit the installed APK
         // was built from instead of relying on the version string alone.
         buildConfigField("String", "GIT_SHA", "\"$gitSha\"")
@@ -166,5 +166,5 @@ dependencies {
 
 // Compose compiler mapping generation is memory-hungry and not needed for a
 // shipped APK; disabling it keeps R8 inside CI's worker heap.
-tasks.matching { it.name.startsWith("produce") && it.name.endsWith("ComposeMapping") }
+tasks.matching { it.name.contains("ComposeMapping") }
     .configureEach { enabled = false }
