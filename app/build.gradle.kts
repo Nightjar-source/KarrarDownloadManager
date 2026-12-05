@@ -23,8 +23,8 @@ android {
         applicationId = "com.karrar.downloadmanager"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 143
-        versionName = "1.4.3"
+        versionCode = 144
+        versionName = "1.4.4"
         // Provenance shown in Settings: proves which commit the installed APK
         // was built from instead of relying on the version string alone.
         buildConfigField("String", "GIT_SHA", "\"$gitSha\"")
@@ -168,3 +168,6 @@ dependencies {
 // shipped APK; disabling it keeps R8 inside CI's worker heap.
 tasks.matching { it.name.contains("ComposeMapping") }
     .configureEach { enabled = false }
+
+// lintDebug already ran in CI; lintVital duplicates it and competes with R8 for heap.
+tasks.matching { it.name.contains("lintVital") }.configureEach { enabled = false }
